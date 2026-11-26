@@ -83,4 +83,4 @@ Aplikacija pri potvrdi mora upozoriti na zadatke bez roka i bez odgovorne osobe.
 10. **Izvodi:** izvod za IMH smije sadržavati tačke 1, 2, 4, 5, 6 (zajedničke i IMH), ali **ne tačku 3 (IDSS)**; izvod za IDSS obrnuto (ne tačku 2).
 
 ## Stres-test (2026-11-17)
-`test/stres_gemini.test.js` (dug dnevni red u grupama, nastavak prepoznavanja, loši odgovori modela, ključevi), `test/t7.js` (lažni mikrofon: rotacija dijelova, nastavak nakon ponovnog učitavanja), `test/t8.js` (mikrofon odbijen, prazan/prevelik zapis, lokalni datum). Stvarni Gemini, CORS i prihvatanje `audio/webm` ostaju neprovjereni u ovom okruženju.
+`test/stres_gemini.test.js` (dug dnevni red u grupama, nastavak prepoznavanja, loši odgovori modela, ključevi), `test/t7.js` (lažni mikrofon: rotacija dijelova, nastavak nakon ponovnog učitavanja), `test/t8.js` (mikrofon odbijen, prazan/prevelik zapis, lokalni datum), `t9`/`t10` (rok čuvanja), `t11` (DOCX s neprijateljskim podacima), `t12` (oštećeni podaci), `t13` (cijeli probni sastanak, izvodi), `t14` (dvostruki klikovi, napuštanje ekrana), `fuzz.test.js`. Stvarni Gemini, CORS i prihvatanje `audio/webm` ostaju neprovjereni u ovom okruženju.

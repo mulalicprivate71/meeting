@@ -81,10 +81,11 @@ Stroga pravila:
 3. Rok upiši kao datum YYYY-MM-DD samo ako je izgovoren tačan datum (npr. "dvadeset sedmi novembar"); godinu uzmi iz datuma sastanka (ili iduću godinu ako je taj mjesec već prošao). Za neodređene rokove ("do petka", "do srijede", "prije bazara", "uskoro") rok ostavi prazan "" i navedi ga u tekstu zadatka. Odgovornu osobu upiši samo ako je izričito dogovorena; kad je izgovoreno samo ime, upiši puno ime iz liste prisutnih; inače "".
 4. Razvrstaj raspravu po tačkama dnevnog reda (po rednom broju iz liste). Piši sažeto, u trećem licu, književnim jezikom (bez kolokvijalizama). Ako dio razgovora ne pripada nijednoj tački, izostavi ga.
 5. Rezultat glasanja (za/protiv/suzdržani) upiši samo ako je izrečen, kao brojeve.
-6. Zadatak je samo ono što je izričito dogovoreno kao obaveza neke osobe; mišljenja i ideje nisu zadaci.
+6. Za zajednički sastanak uprave "oznaka" zadatka je ustanova na koju se zadatak odnosi ("IMH", "IDSS") ili "zajedničko" ako se odnosi na obje; za ostale sastanke polje ostavi prazno.
+6a. Zadatak je samo ono što je izričito dogovoreno kao obaveza neke osobe; mišljenja i ideje nisu zadaci.
 Vrati ISKLJUČIVO JSON ovog oblika:
 {"tacke":[{"rasprava":"","za":"","protiv":"","suzdrzani":"","nacin":"Javno|Tajno|Bez glasanja","zakljucak":"","izdvojeno":""}],
- "zadaci":[{"zadatak":"","odgovorna":"","rok":"YYYY-MM-DD ili prazno"}],
+ "zadaci":[{"zadatak":"","odgovorna":"","rok":"YYYY-MM-DD ili prazno","oznaka":"IMH | IDSS | zajedničko"}],
  "naredni":""}
 Broj elemenata u "tacke" mora biti jednak broju tačaka dnevnog reda.`;
 
@@ -161,7 +162,7 @@ function sastavi(m, d, transkript) {
       nacin: NACINI.includes(x.nacin) ? x.nacin : (t.nacin || 'Bez glasanja'), zakljucak: str(x.zakljucak), izdvojeno: str(x.izdvojeno) }; });
   const oznaka = m.scope === 'ZAJEDNICKI' ? 'zajedničko' : m.scope;
   const zadaci = (Array.isArray(d.zadaci) ? d.zadaci : []).slice(0, 200)
-    .map(z => ({ zadatak: str(z && z.zadatak, 2000), odgovorna: str(z && z.odgovorna, 300), rok: validDatum(str(z && z.rok, 10)), status: 'Otvoren', oznaka }))
+    .map(z => ({ zadatak: str(z && z.zadatak, 2000), odgovorna: str(z && z.odgovorna, 300), rok: validDatum(str(z && z.rok, 10)), status: 'Otvoren', oznaka: (m.scope === 'ZAJEDNICKI' && z && typeof z.oznaka === 'string' && ({ imh: 'IMH', idss: 'IDSS', 'zajedničko': 'zajedničko', zajednicko: 'zajedničko' })[z.oznaka.trim().toLowerCase()]) || oznaka }))
     .filter(z => z.zadatak.trim());
   return { tacke, zadaci: zadaci.length ? zadaci : m.zadaci, naredni: str(d.naredni) || m.naredni || '', transkript };
 }

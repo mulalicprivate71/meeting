@@ -89,7 +89,7 @@ const DX = (() => {
     // 3. Prisutni
     section("3. Prisutni, odsutni i učesnici bez prava glasa");
     const pc = [600, Math.floor(W * .38), Math.floor(W * .27)]; pc.push(W - pc[0] - pc[1] - pc[2]);
-    const pris = m.prisutni.filter(p => p.ime || p.uloga || p.napomena);
+    const pris = (m.prisutni||[]).filter(p => p.ime || p.uloga || p.napomena);
     const nP = Math.max(5, pris.length);
     const prow = [hrow(pc, ["R.br.", "Ime i prezime", "Funkcija / uloga", "Napomena (kasniji dolazak, raniji odlazak, vrijeme)"])];
     for (let i = 0; i < nP; i++) { const p = pris[i] || {}; prow.push(tc(pc[0], para(run(String(i + 1), {sz: 16}), {jc: "center"})) + val(pc[1], p.ime) + val(pc[2], p.uloga) + val(pc[3], p.napomena)); }
@@ -111,7 +111,7 @@ const DX = (() => {
     ], L));
 
     // 5. Dnevni red
-    const tacke = m.tacke.filter(t => ok(t.oznaka));
+    const tacke = (m.tacke||[]).filter(t => ok(t.oznaka));
     section("5. Dnevni red");
     const dc = joint ? [850, W - 850 - 1900 - 1800, 1800, 1900] : [850, W - 850 - 1900, 1900];
     const dlab = joint ? ["Tačka", "Predmet", "Ustanova (IMH / IDSS / zajedničko)", "Prijedlog usvojen? (za / protiv / suzdržani)"] : ["Tačka", "Predmet", "Prijedlog usvojen? (za / protiv / suzdržani)"];
@@ -144,7 +144,7 @@ const DX = (() => {
     }
 
     // 7. Zadaci
-    const zad = m.zadaci.filter(z => z.zadatak && ok(z.oznaka));
+    const zad = (m.zadaci||[]).filter(z => z.zadatak && ok(z.oznaka));
     section("7. Zadaci i dogovori");
     const zc = [600, Math.floor(W * (joint ? .38 : .42)), Math.floor(W * .2), 1500];
     zc.push(W - zc.reduce((a, b) => a + b, 0) - (joint ? 1400 : 0)); if (joint) zc.push(1400);

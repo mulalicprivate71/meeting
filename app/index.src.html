@@ -221,6 +221,16 @@ const store = {
     try{ await fb.db.collection("meetings").doc(m.id).collection("audit").add({action, uid:S.user.id, at:fb.ts()}); }catch(e){ console.warn("dnevnik:", e.message); }
   },
   // Obrada u pregledniku: audio se šalje Googleu (Gemini), ključevi dolaze iz Firestorea (config/gemini).
+  // Prevod na engleski na zahtjev (potvrđeni zapisnik se ne mijenja; vraća se prevedena kopija)
+  async prevedi(m){
+    let cfg;
+    if(DEMO){ cfg = lsGet("zs_gemini", null); } else { try{ const d = await fb.db.collection("config").doc("gemini").get(); cfg = d.exists ? d.data() : null; }catch(e){ throw new Error("Nemate pravo na Gemini ključeve. Prevod može pokrenuti direktor ili uprava."); } }
+    if(!cfg || !cfg.keys) throw new Error("Gemini ključevi nisu postavljeni.");
+    const t = await GM.prevedi(new GM.KeyRing(cfg.keys), {tema:m.tema||"", naredni:m.naredni||"", tacke:(m.tacke||[]).map(x=>({naslov:x.naslov||"",rasprava:x.rasprava||"",zakljucak:x.zakljucak||"",izdvojeno:x.izdvojeno||""})), zadaci:(m.zadaci||[]).map(x=>({zadatak:x.zadatak||""}))}, {model:cfg.model||undefined});
+    const c = JSON.parse(JSON.stringify(m)); c.tema = "[English translation] "+t.tema; c.naredni = t.naredni;
+    c.tacke.forEach((x,i)=>Object.assign(x,t.tacke[i])); c.zadaci.forEach((x,i)=>Object.assign(x,t.zadaci[i]));
+    return c;
+  },
   async process(m, napredak){
     let cfg;
     if(DEMO){ cfg = lsGet("zs_gemini", null); if(!cfg || !cfg.keys) return null; }
@@ -630,6 +640,7 @@ function ekranPregled(m){
   <div class="actions">
     ${lock?"":`<button id="p_save" class="sec">Sačuvaj nacrt</button><button id="p_ok">Potvrdi zapisnik</button>`}
     <button id="p_docx" class="sec">Preuzmi DOCX (uredivo)</button>
+    <button id="p_en" class="sec hide">Prevod na engleski (DOCX)</button>
     ${lock&&m.snimano?`<button id="p_purge" class="sec">Obriši snimak s ovog računara</button>`:""}
     <button id="p_print" class="sec">Ispis / PDF</button>
     ${jz&&lock?`<button class="sec" id="p_ix1">Izvod za IMH (PDF)</button><button class="sec" id="p_ix2">Izvod za IDSS (PDF)</button><button class="sec" id="p_dx1">Izvod za IMH (DOCX)</button><button class="sec" id="p_dx2">Izvod za IDSS (DOCX)</button>`:""}
@@ -675,6 +686,9 @@ function ekranPregled(m){
   const dx = izv => async()=>{ sakupi(); if(!lock) await store.save(m);
     try{ const blob = await DX.izvezi(m, izv, USTANOVE, TPL, KOD_OBRASCA, IZDANJE); preuzmi(blob, nazivFajla(m, izv)); }catch(e){ alert("DOCX izvoz nije uspio: "+e.message); } };
   $("#p_docx").onclick=dx(null);
+  if(lock){ const en=$("#p_en"); en.classList.remove("hide"); en.onclick=async()=>{ en.disabled=true; const t0=en.textContent; en.textContent="Prevodim…";
+    try{ const c = await store.prevedi(m); const blob = await DX.izvezi(c, null, USTANOVE, TPL, KOD_OBRASCA, IZDANJE); preuzmi(blob, nazivFajla(m, null).replace(/\.docx$/,"")+"_EN.docx"); alert("Prevod je izrađen. Mjerodavan je zapisnik na bosanskom jeziku; prevod nije potvrđen."); }
+    catch(e){ alert("Prevod nije uspio: "+e.message); } en.disabled=false; en.textContent=t0; }; }
   if($("#p_purge")) $("#p_purge").onclick=async()=>{ try{ const r=await store.purge(m); alert("Snimak je obrisan"+(r&&r.obrisano!=null?" ("+r.obrisano+" fajl.)":"")+"."); }catch(e){ alert("Brisanje nije uspjelo: "+e.message); } };
   $("#p_print").onclick=()=>ispis(m);
   if(jz&&lock){ $("#p_ix1").onclick=()=>ispis(m,"IMH"); $("#p_ix2").onclick=()=>ispis(m,"IDSS"); $("#p_dx1").onclick=dx("IMH"); $("#p_dx2").onclick=dx("IDSS"); }

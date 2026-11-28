@@ -56,6 +56,13 @@ Potvrđeni zapisnik se čuva godinu dana od potvrde. U Arhivi se zapisniku kojem
 Uništavanje briše zapisnik, saglasnost i dnevnik radnji; ostaje samo zapis u zbirci `destroyed` (ustanova, broj, vrsta, datum, ko i kada; bez teme i sadržaja).
 Pravila Firestorea ne dozvoljavaju brisanje prije isteka 365 dana od potvrde ni drugom korisniku osim direktoru. Prije uništenja preuzmite DOCX ako ga trebate. Nema automatskog brisanja: aplikacija samo upozorava, a odluku donosi Direktor.
 
+## 5b. Prevod na engleski
+Zapisnik se piše na bosanskom. Na potvrđenom zapisniku dugme **Prevod na engleski (DOCX)** (zahtijeva Gemini ključeve) izrađuje prevod tekstualnih polja; izvorni zapisnik se ne mijenja. Nazivi rubrika u obrascu ostaju na bosanskom, a prevod nije potvrđen: mjerodavan je bosanski zapisnik.
+
+## 5c. Demo
+Mapa `demo-roditeljski-sastanak` sadrži izmišljeni razredni roditeljski sastanak, podatke za unos, očekivane rezultate i zamke (README.md).
+Napomena o privatnosti: transkript se čuva uz zapisnik (do isteka roka) i može sadržavati osjetljive podatke koji nisu ušli u zapisnik; uništavanjem zapisnika briše se i transkript.
+
 ## 6. Ograničenja
 - Jedan dio snimka najviše 14 MB (oko sat vremena; snimanje dijeli samo na 20 minuta). Učitani gotov zapis veći od 14 MB treba podijeliti.
 - Besplatni Gemini ima dnevna i minutna ograničenja; kod dugih sastanaka obrada može čekati ili preći na drugi ključ.

@@ -10,3 +10,5 @@ __pycache__/
 draft.png
 test/draft.png
 test/ispis.pdf
+test/mock.html
+test/out_*.docx

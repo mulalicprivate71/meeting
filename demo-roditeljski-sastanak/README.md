@@ -2,7 +2,14 @@
 
 Sve osobe i podaci su izmišljeni. Datoteka `razgovor_transkript.txt` (~850 riječi) je tekst razgovora; u aplikaciju se unosi u polje za transkript (tab **Snimanje**), bez snimanja.
 
-## Podaci za unos
+## Najbrži način (bez kucanja)
+1. Otvorite `app/index.html` (ili objavljenu adresu), prijavite se.
+2. Tab **Novi sastanak** → dugme **Učitaj demo (roditeljski sastanak)**: forma se popuni (ustanova, vrsta, datum, učesnici, dnevni red).
+3. **Nastavi na saglasnost** → označite saglasnost, upišite ime → **Snimanje**: transkript je već unesen u polje.
+4. **Nastavi na obradu** (za obradu su potrebni Gemini ključevi u kartici Postavke).
+Svoj tekst možete učitati i iz `.txt` datoteke dugmetom u koraku snimanja.
+
+## Podaci za unos (ako ih ipak unosite ručno)
 - **Ustanova:** IDSS
 - **Vrsta sastanka:** Grupni (razredni) roditeljski sastanak
 - **Tema:** Roditeljski sastanak VI-2: prvo tromjesečje

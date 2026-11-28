@@ -90,6 +90,7 @@ const USTANOVE = {
   IMH:  {naziv: "Privatna predškolska ustanova „International Montessori House“ Sarajevo", boja: "#9F633F"},
   ZAJEDNICKI: {naziv: "Zajednički sastanak uprave — IMH i IDSS", boja: "#222222"}
 };
+/*@@DEMO@@*/
 const TIPOVI = ["Razgovor sa zaposlenim","Individualni roditeljski sastanak","Grupni (razredni) roditeljski sastanak","Sastanak sa partnerom","Radni sastanak tima / stručnog organa","Drugo"];
 const TIPOVI_ZAJ = ["Redovni sastanak uprave","Vanredni sastanak uprave","Strateški / planski sastanak","Drugo"];
 const tipoviZa = sc => sc==="ZAJEDNICKI"? TIPOVI_ZAJ : TIPOVI;
@@ -409,6 +410,7 @@ async function render(){
 
 /* ============ NOVI SASTANAK ============ */
 function noviEkran(){
+  S.demoTr = null;   // demo transkript važi samo za sastanak pokrenut iz ovog ekrana
   $("#main").innerHTML = `
   <h2>Priprema sastanka</h2>
   <div class="row">
@@ -429,7 +431,13 @@ function noviEkran(){
   <textarea id="n_uc" placeholder="Ime Prezime — direktor"></textarea>
   <label>Dnevni red (jedan red = jedna tačka; za zajednički sastanak dodajte oznaku na kraju reda: [IMH], [IDSS] ili [zajedničko])</label>
   <textarea id="n_dn" placeholder="Prva tačka\nDruga tačka"></textarea>
-  <div class="actions"><button id="n_go">Nastavi na saglasnost i snimanje</button></div>`;
+  <p id="n_msg" class="muted" role="status" aria-live="polite"></p>
+  <div class="actions"><button id="n_go">Nastavi na saglasnost i snimanje</button> <button id="n_demo" class="sec" type="button">Učitaj demo (roditeljski sastanak)</button></div>`;
+  $("#n_demo").onclick = ()=>{
+    $("#n_sc").value="IDSS"; $("#n_sc").onchange({target:$("#n_sc")});
+    const D = DEMO_ROD; $("#n_tip").value = D.tip; ["tema","mj","pred","zap","uc","dn"].forEach(k=>{ $("#n_"+k).value = D[k]; });
+    const dt=$("#n_dat"); if(dt) dt.value = D.datum; S.demoTr = D.transkript; $("#n_msg").textContent="Demo podaci su učitani (izmišljeni). Nastavite na saglasnost; transkript će biti unesen u koraku snimanja.";
+  };
   $("#n_sc").onchange = e=>{ $("#n_tip").innerHTML = '<option value="">— izaberite vrstu —</option>'+tipoviZa(e.target.value).map(t=>`<option>${esc(t)}</option>`).join(""); };
   $("#n_go").onclick = ()=>{
     const sc=$("#n_sc").value;
@@ -495,7 +503,8 @@ function ekranSnimanje(m){
   <input type="file" id="r_file" accept="audio/*">
   <div id="r_prev"></div>
   <h3>Ili zalijepite transkript (za probu bez prepoznavanja govora)</h3>
-  <textarea id="r_tr" placeholder="Tekst razgovora…">${esc(m.transkript||"")}</textarea>
+  <label>Učitaj transkript iz .txt datoteke</label> <input type="file" id="r_txt" accept=".txt,text/plain">
+  <textarea id="r_tr" placeholder="Tekst razgovora…">${esc(m.transkript||S.demoTr||"")}</textarea>
   <div class="actions"><button id="r_next" class="sec">Nastavi na obradu</button></div>`;
   let chunks=[], segNo=0, t0=0, tick=null, rot=null, mr=null, stream=null, wl=null, failed=0, uploaded=false, rotira=false, mt=null;
   const SEG_MS = window.__SEG_MS || 20*60*1000;     // snimak se dijeli na samostalne dijelove od po 20 minuta (svaki ostaje ispod ograničenja Geminija)
@@ -558,6 +567,8 @@ function ekranSnimanje(m){
     uploaded=true; m.fazaSnimka="otpremljeno"; await store.save(m); await prikaziDijelove(null); msg("Zapis je učitan (ostaje na ovom računaru).");
   };
   prikaziDijelove(null);
+  $("#r_txt").onchange = async e=>{ const f=e.target.files[0]; if(!f) return; if(f.size>3*1024*1024){ msg("Datoteka je prevelika za tekst (preko 3 MB)."); e.target.value=""; return; }
+    try{ $("#r_tr").value = await f.text(); msg("Transkript je učitan iz datoteke ("+Math.round(f.size/1024)+" KB)."); }catch(x){ msg("Datoteka se ne može pročitati."); } };
   $("#r_next").onclick=async()=>{
     if(S.rec){ alert("Prvo završite snimanje."); return; }
     if(failed && !confirm("Snimak se nije mogao sačuvati na disk preglednika. Ako se stranica zatvori, snimak je izgubljen. Nastaviti svejedno?")) return;

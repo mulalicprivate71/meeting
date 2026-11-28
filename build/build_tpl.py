@@ -34,6 +34,12 @@ assert '</script' not in jz
 s=s.replace('/*@@JSZIP@@*/',lambda: None) if False else s.replace('/*@@JSZIP@@*/',jz)
 gm=open(os.path.join(ROOT,'app','gemini-klijent.js'),encoding='utf8').read()
 s=s.replace('/*@@GM@@*/',gm)
+import json as _j
+_dt=open(os.path.join(ROOT,'demo-roditeljski-sastanak','razgovor_transkript.txt'),encoding='utf8').read()
+_demo=dict(tip='Grupni (razredni) roditeljski sastanak',tema='Roditeljski sastanak VI-2: prvo tromjesečje',datum='2026-11-24',mj='učionica VI-2',pred='Mirela Kovač',zap='Amra Delić',
+ uc='Mirela Kovač — razrednica\nAmra Delić — pedagog\nEdin Hodžić — roditelj\nSabina Mujić — roditelj\nNermin Čaušević — roditelj\nDženana Selimović — roditelj\nHaris Zukić — roditelj\nAlma Ribić — roditelj',
+ dn='Uspjeh i izostanci u prvom tromjesečju\nJednodnevni izlet u proljeće\nSigurnost ispred škole\nUdžbenici i školski fond\nRazno',transkript=_dt)
+s=s.replace('/*@@DEMO@@*/','const DEMO_ROD = '+_j.dumps(_demo,ensure_ascii=False).replace('</','<\\/')+';')
 s=s.replace('/*@@TPL@@*/',tpl).replace('/*@@DX@@*/',dx)
 open(f'{APP}/index.html','w',encoding='utf8').write(s)
 print('index.html', len(s))
